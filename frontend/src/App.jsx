@@ -1,52 +1,43 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
-import './App.css'
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
+
+function ProtectedRoute({ children }) {
+  const token = localStorage.getItem('token');
+
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
 
 function App() {
   return (
-    <div className="app">
-      <nav className="navbar">
-        <h1>Tomato</h1>
-        <span>Fresh food, delivered fast.</span>
-      </nav>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
 
-      <section className="hero">
-        <h2>Hungry? We've got you covered.</h2>
-        <p>Discover delicious food from restaurants near you.</p>
-        <button onClick={() => document.getElementById('restaurants').scrollIntoView({ behavior: 'smooth' })}>
-          Explore Restaurants
-        </button>
-      </section>
+        <Route path="/login" element={<Login />} />
 
-      <section id="restaurants" className="restaurants">
-        <h2>Popular Restaurants</h2>
+        <Route path="/register" element={<Register />} />
 
-        <div className="restaurant-grid">
-          <div className="restaurant-card">
-            <div className="food-image">🍕</div>
-            <h3>Pizza Palace</h3>
-            <p>Italian • Pizza</p>
-            <span>⭐ 4.5</span>
-          </div>
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
 
-          <div className="restaurant-card">
-            <div className="food-image">🍔</div>
-            <h3>Burger House</h3>
-            <p>Fast Food • Burgers</p>
-            <span>⭐ 4.3</span>
-          </div>
-
-          <div className="restaurant-card">
-            <div className="food-image">🍛</div>
-            <h3>Spice Kitchen</h3>
-            <p>Indian • Meals</p>
-            <span>⭐ 4.7</span>
-          </div>
-        </div>
-      </section>
-
-      <footer>© 2026 Tomato Food Delivery</footer>
-    </div>
-  )
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
